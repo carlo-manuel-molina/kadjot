@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kadjot Fitness Dashboard</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        .header h1 { color: #1e3c72; font-size: 2.5em; margin-bottom: 10px; }
+        .header .subtitle { color: #666; font-size: 1.2em; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .card h2 { color: #1e3c72; margin-bottom: 20px; font-size: 1.5em; }
+        .stat-big {
+            font-size: 4em;
+            font-weight: 700;
+            color: #2a5298;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .stat-label {
+            text-align: center;
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+        .phase-indicator {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: 600;
+            margin: 15px 0;
+        }
+        .btn {
+            width: 100%;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px 0;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .btn-success {
+            background: #4CAF50;
+            color: white;
+        }
+        .btn-success:hover { background: #45a049; transform: translateY(-2px); }
+        .btn-secondary { background: #f0f0f0; color: #333; }
+        .btn-secondary:hover { background: #e0e0e0; }
+        .btn-danger { background: #FF3B30; color: white; }
+        .btn-danger:hover { background: #d32f2f; }
+        .setup-panel {
+            background: #FFF9E6;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #FF9500;
+        }
+        .setup-panel h3 { color: #FF9500; margin-bottom: 15px; }
+        .input-group { margin: 15px 0; }
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 30px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #4CAF50 0%, #8BC34A 100%);
+            height: 100%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+        .activity-item {
+            background: #f9f9f9;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-left: 4px solid #ddd;
+            transition: all 0.3s;
+        }
+        .activity-item.completed {
+            background: #E8F5E9;
+            border-left-color: #4CAF50;
+        }
+        .activity-item.late {
+            background: #FFF3E0;
+            border-left-color: #FF9500;
+        }
+        .activity-item input[type="checkbox"] {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            accent-color: #4CAF50;
+        }
+        .activity-item input[type="checkbox"]:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .activity-info { 
+            flex: 1;
+            pointer-events: auto;
+        }
+        .activity-name {
+            font-weight: 600;
+            color: #1e3c72;
+            margin-bottom: 5px;
+            pointer-events: auto;
+        }
+        .activity-name a {
+            transition: all 0.3s ease;
+            pointer-events: auto;
+            display: inline-block;
+        }
+        .activity-name a:hover {
+            color: #667eea !important;
+            border-bottom-color: #1e3c72 !important;
+        }
+        .activity-time {
+            color: #666;
+            font-size: 0.9em;
+        }
+        .activity-status {
+            font-size: 0.85em;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+        .status-upcoming { background: #E3F2FD; color: #1976D2; }
+        .status-now {
+            background: #FFF3E0;
+            color: #F57C00;
+            font-weight: 600;
+        }
+        .status-late { background: #FFEBEE; color: #C62828; }
+        .history-list { max-height: 400px; overflow-y: auto; }
+        .history-item {
+            background: #f9f9f9;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        .history-item:hover {
+            background: #f0f0f5;
+            transform: translateX(5px);
+        }
+        .history-date { font-weight: 600; color: #1e3c72; }
+        .history-week { color: #666; font-size: 0.9em; }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            display: none;
+            z-index: 1000;
+        }
+        .toast.show { display: block; animation: slideIn 0.3s ease; }
+        .toast.error { background: #FF3B30; }
+        @keyframes slideIn {
+            from { transform: translateX(400px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .quick-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .quick-links a {
+            padding: 10px 20px;
+            background: #f0f0f0;
+            color: #1e3c72;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+        .quick-links a:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+        .wide-card { grid-column: 1 / -1; }
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8em; }
+            .grid { grid-template-columns: 1fr; }
+            .wide-card { grid-column: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toast" id="toast"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>💪 Kadjot Fitness Dashboard</h1>
+            <p class="subtitle">12-Week Core & Lower Back Strength Journey</p>
+        </div>
+        
+        <div class="card wide-card" id="todayTrackerCard" style="display: none;">
+            <h2><span id="todayTrackerTitle">📅 Today's Activities</span> - <span id="todayDateHeader"></span></h2>
+            <div class="progress-bar">
+                <div class="progress-fill" id="todayProgress" style="width: 0%;">0%</div>
+            </div>
+            <div id="todayActivities"></div>
+            <button class="btn btn-success" onclick="generateCalendarEvents()" style="margin-top: 20px;">
+                📆 Download Calendar Events
+            </button>
+        </div>
+        
+        <div class="grid">
+            <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <h2 style="color: white;">⚡ Quick Actions</h2>
+                <button class="btn btn-primary" onclick="generateTodaysPlan()" id="generateBtn" disabled style="background: white; color: #667eea; border: none;">
+                    📝 Generate Today's Plan
+                </button>
+                <button class="btn btn-success" onclick="generateCalendarEvents()" id="calendarBtn" disabled style="background: white; color: #4CAF50; border: none;">
+                    📆 Calendar Events
+                </button>
+                <p style="margin-top: 15px; font-size: 0.9em; opacity: 0.9;">Generate your daily workout plan and calendar notifications</p>
+            </div>
+            
+            <div class="card">
+                <h2>📊 Program Progress</h2>
+                
+                <div id="setupPanel" class="setup-panel">
+                    <h3>🎯 Start Your Program</h3>
+                    <p style="margin-bottom: 15px;">Set your program start date and daily schedule:</p>
+                    <div class="input-group">
+                        <label>Program Start Date:</label>
+                        <input type="date" id="startDate">
+                    </div>
+                    <div class="input-group">
+                        <label>Your Day Starts At:</label>
+                        <input type="time" id="dayStartTime" value="05:00">
+                        <small style="color: #666;">Used to determine if activities are late</small>
+                    </div>
+                    <button class="btn btn-success" onclick="setStartDate()">Start Program</button>
+                </div>
+                
+                <div id="progressPanel" style="display: none;">
+                    <div class="stat-label">Current Week</div>
+                    <div class="stat-big" id="currentWeek">1</div>
+                    <div class="phase-indicator" id="phaseIndicator">Week 1-2: Foundation Phase</div>
+                    
+                    <div class="stat-label">Days in Program</div>
+                    <div class="stat-big" style="font-size: 2.5em;" id="totalDays">0</div>
+                    
+                    <div class="stat-label" style="margin-top: 20px; font-weight: 600;">Overall Progress</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="programProgress" style="width: 0%;">0%</div>
+                    </div>
+                    
+                    <button class="btn btn-danger" onclick="resetProgram()" style="margin-top: 20px;">🔄 Fresh Start</button>
+                </div>
+            </div>
+            
+            <div class="card" style="background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);">
+                <h2 style="color: #2E7D32;">📈 Progress Tracking</h2>
+                
+                <div class="stat-label" style="color: #2E7D32; font-weight: 600;">📅 Daily Progress</div>
+                <div class="progress-bar" style="margin-bottom: 20px;">
+                    <div class="progress-fill" id="todayCompletionBar" style="width: 0%;">0%</div>
+                </div>
+                
+                <div class="stat-label" style="color: #2E7D32; font-weight: 600;">📊 Weekly Progress</div>
+                <div class="stat-big" style="font-size: 2.5em; color: #1B5E20;" id="weekProgress">0/7</div>
+                <p style="font-size: 0.9em; color: #2E7D32; margin-top: 5px;">workouts this week</p>
+                
+                <hr style="margin: 20px 0; border: none; border-top: 1px solid #81C784;">
+                
+                <div class="stat-label" style="color: #2E7D32;">Total Workouts Generated</div>
+                <div class="stat-big" style="font-size: 2em; color: #1B5E20;" id="totalWorkouts">0</div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>📚 Training History</h2>
+            <div class="history-list" id="historyList">
+                <p style="text-align: center; color: #666; padding: 40px;">
+                    No workout plans generated yet. Start by setting your program date above!
+                </p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>🔗 Reference Materials</h2>
+            <div class="quick-links">
+                <a href="../DETAILED_CORE_PROGRAM.html" target="_blank">📖 Full Program Guide</a>
+                <a href="../IPHONE_ALARMS_SETUP.html" target="_blank">⏰ Alarm Setup</a>
+                <a href="fitness-tracker.html" target="_blank">📅 Week View</a>
+                <a href="../PACKAGE_INDEX.html" target="_blank">📦 Package Overview</a>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        var programData = {
+            startDate: null,
+            dayStartTime: '05:00',
+            dailyPlans: [],
+            todayProgress: {},
+            stats: { totalWorkouts: 0 }
+        };
+        
+        var phases = {
+            1: { name: 'Foundation Phase', weeks: '1-2', color: '#4CAF50' },
+            3: { name: 'Building Phase', weeks: '3-6', color: '#2196F3' },
+            7: { name: 'Strength Phase', weeks: '7-12', color: '#9C27B0' }
+        };
+        
+        var weekActivities = {
+            monday: [
+                { id: 'core', time: '05:15', name: 'Core Workout', duration: '15 min', details: 'Dead Bug, Glute Bridge, Side Plank, Bird Dog', link: '../DETAILED_CORE_PROGRAM.html#core-workout' },
+                { id: 'lunch', time: '12:00', name: 'Lunch Desk Reset', duration: '5-8 min', details: 'Pelvic Tilts, Hip Flexor, Upper-Back Extension', link: '../DETAILED_CORE_PROGRAM.html#daily-desk-reset' },
+                { id: 'afternoon', time: '15:00', name: 'Afternoon Desk Reset', duration: '5-8 min', details: 'Pelvic Tilts, Hip Flexor, Upper-Back Extension', link: '../DETAILED_CORE_PROGRAM.html#daily-desk-reset' }
+            ],
+            tuesday: [
+                { id: 'run', time: '05:15', name: 'Beach/Sand Running', duration: '20-30 min', details: 'Packed sand, easy pace, midfoot landing - Run both directions', link: '../DETAILED_CORE_PROGRAM.html#running-protocol' },
+                { id: 'lunch', time: '12:00', name: 'Lunch Desk Reset', duration: '5-8 min', details: 'Pelvic Tilts, Hip Flexor, Upper-Back Extension', link: '../DETAILED_CORE_PROGRAM.html#daily-desk-reset' },
+                { id: 'afternoon', time: '15:00', name: 'Afternoon Desk Reset', duration: '5-8 min', details: 'Pelvic Tilts, Hip Flexor, Upper-Back Extension', link: '../DETAILED_CORE_PROGRAM.html#daily-desk-reset' }
+            ],
+            wednesday: [
+                { id: 'lunch', time: '12:00', name: 'Lunch Desk Reset', duration: '5-8 min', details: 'Pelvic Tilts, Hip Flexor, Upper-Back Extension', link: '../DETAILED_CORE_PROGRAM.html#daily-desk-reset' },
+                { id: 'afternoon', time: '15:00', name: 'Afternoon Desk Reset', duration: '5-8 min', details: 'Pelvic Tilts, Hip Flexor, Upper-Back Extension', link: '../DETAILED_CORE_PROGRAM.html#daily-desk-reset' },
+                { id: 'gym', time: '18:00', name: 'Gym Workout', duration: '45-60 min', details: 'Leg Press, Cable Row, Goblet Squat, Back Extension', link: '../DETAILED_CORE_PROGRAM.html#gym-workout' }
+            ],
+            thursday: [
+                { id: 'core', time: '05:15', name: 'Core Workout', duration: '15 min', details: 'Dead Bug, Glute Bridge, Side Plank, Bird Dog', link: '../DETAILED_CORE_PROGRAM.html#core-workout' },
+                { id: 'lunch', time: '12:00', name: 'Lunch Desk Reset', duration: '5-8 min', details: 'Pelvic Tilts, Hip Flexor, Upper-Back Extension', link: '../DETAILED_CORE_PROGRAM.html#daily-desk-reset' },
+                { id: 'afternoon', time: '15:00', name: 'Afternoon Desk Reset', duration: '5-8 min', details: 'Pelvic Tilts, Hip Flexor, Upper-Back Extension', link: '../DETAILED_CORE_PROGRAM.html#daily-desk-reset' }
+            ],
+            friday: [
+                { id: 'lunch', time: '12:00', name: 'Lunch Desk Reset', duration: '5-8 min', details: 'Pelvic Tilts, Hip Flexor, Upper-Back Extension', link: '../DETAILED_CORE_PROGRAM.html#daily-desk-reset' },
+                { id: 'afternoon', time: '15:00', name: 'Afternoon Desk Reset', duration: '5-8 min', details: 'Pelvic Tilts, Hip Flexor, Upper-Back Extension', link: '../DETAILED_CORE_PROGRAM.html#daily-desk-reset' },
+                { id: 'mobility', time: '19:00', name: 'Mobility & Stretching', duration: '12 min', details: 'Cat-Cow, Child\'s Pose, Knees-to-Chest', link: '../DETAILED_CORE_PROGRAM.html#mobility-stretching' }
+            ],
+            saturday: [
+                { id: 'run', time: '09:00', name: 'Beach/Sand Running (Flexible)', duration: '20-30 min', details: 'Packed or soft sand, easy pace - Do anytime today', link: '../DETAILED_CORE_PROGRAM.html#running-protocol' },
+                { id: 'gym', time: '10:00', name: 'Gym Workout (Flexible)', duration: '45-60 min', details: 'Leg Press, Cable Row, Goblet Squat - Do anytime today', link: '../DETAILED_CORE_PROGRAM.html#gym-workout' }
+            ],
+            sunday: [
+                { id: 'mobility', time: '10:00', name: 'Mobility & Stretching (Optional)', duration: '12 min', details: 'Light stretching - Do if you feel like it', link: '../DETAILED_CORE_PROGRAM.html#mobility-stretching' }
+            ]
+        };
+        
+        function init() {
+            try {
+                loadData();
+                cleanupOldProgress();
+                updateDisplay();
+                setInterval(updateTodayTracker, 60000);
+            } catch (e) {
+                console.error('Init error:', e);
+                showToast('Error loading app. Please refresh.', true);
+            }
+        }
+        
+        function setStartDate() {
+            var dateInput = document.getElementById('startDate');
+            var timeInput = document.getElementById('dayStartTime');
+            
+            if (!dateInput.value) {
+                showToast('Please select a start date', true);
+                return;
+            }
+            
+            programData.startDate = dateInput.value;
+            programData.dayStartTime = timeInput.value;
+            saveData();
+            updateDisplay();
+            showToast('✅ Program started!');
+        }
+        
+        function updateDisplay() {
+            try {
+                if (!programData.startDate) {
+                    document.getElementById('setupPanel').style.display = 'block';
+                    document.getElementById('progressPanel').style.display = 'none';
+                    document.getElementById('generateBtn').disabled = true;
+                    document.getElementById('calendarBtn').disabled = true;
+                    document.getElementById('todayTrackerCard').style.display = 'none';
+                    return;
+                }
+                
+                document.getElementById('setupPanel').style.display = 'none';
+                document.getElementById('progressPanel').style.display = 'block';
+                document.getElementById('generateBtn').disabled = false;
+                document.getElementById('calendarBtn').disabled = false;
+                document.getElementById('todayTrackerCard').style.display = 'block';
+                
+                var start = new Date(programData.startDate);
+                start.setHours(0, 0, 0, 0);
+                var today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                // Check if program has started
+                var diffDays = 0;
+                var currentWeek = 1;
+                
+                if (today >= start) {
+                    var diffTime = today - start;
+                    diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+                    // Start date = Day 0 = Week 1, so add 1 to the week number
+                    currentWeek = Math.min(Math.floor(diffDays / 7) + 1, 12);
+                } else {
+                    // Program hasn't started yet
+                    diffDays = 0;
+                    currentWeek = 0;
+                }
+                
+                document.getElementById('currentWeek').textContent = currentWeek === 0 ? 'Not Started' : currentWeek;
+                document.getElementById('totalDays').textContent = diffDays;
+                
+                var phase = phases[1];
+                var phaseEl = document.getElementById('phaseIndicator');
+                var programPercent = 0;
+                
+                if (currentWeek === 0) {
+                    // Program hasn't started
+                    phaseEl.textContent = 'Program Not Started';
+                    phaseEl.style.background = 'linear-gradient(135deg, #9E9E9E 0%, #757575 100%)';
+                    programPercent = 0;
+                } else {
+                    // Program has started
+                    if (currentWeek >= 7) phase = phases[7];
+                    else if (currentWeek >= 3) phase = phases[3];
+                    
+                    phaseEl.textContent = 'Week ' + phase.weeks + ': ' + phase.name;
+                    phaseEl.style.background = 'linear-gradient(135deg, ' + phase.color + ' 0%, ' + phase.color + 'dd 100%)';
+                    programPercent = Math.min(Math.round((currentWeek / 12) * 100), 100);
+                }
+                
+                var progressEl = document.getElementById('programProgress');
+                progressEl.style.width = programPercent + '%';
+                progressEl.textContent = programPercent + '%';
+                
+                document.getElementById('totalWorkouts').textContent = programData.stats.totalWorkouts;
+                
+                updateTodayTracker();
+                updateWeekProgress();
+                updateHistory();
+            } catch (e) {
+                console.error('updateDisplay error:', e);
+            }
+        }
+        
+        function updateTodayTracker() {
+            try {
+                var today = new Date();
+                today.setHours(0, 0, 0, 0);
+                var dateStr = today.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+                var displayDate = new Date(today);
+                
+                // Calculate which day of the program cycle we're on
+                var dayName = 'monday'; // default
+                var programDayNumber = 0;
+                
+                if (programData.startDate) {
+                    var startDate = new Date(programData.startDate);
+                    startDate.setHours(0, 0, 0, 0);
+                    
+                    if (today < startDate) {
+                        // Show activities for program start date instead
+                        displayDate = new Date(startDate);
+                        programDayNumber = 0;
+                        var daysUntil = Math.ceil((startDate - today) / (1000 * 60 * 60 * 24));
+                        dateStr = startDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + ' (Starts in ' + daysUntil + ' day' + (daysUntil > 1 ? 's' : '') + ')';
+                        document.getElementById('todayTrackerTitle').textContent = '📅 Upcoming Activities';
+                    } else {
+                        // Calculate days since start
+                        var diffTime = displayDate - startDate;
+                        programDayNumber = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+                        document.getElementById('todayTrackerTitle').textContent = '📅 Today\'s Activities';
+                    }
+                    
+                    // Map program day number to activity cycle (7-day rotation)
+                    var dayOfCycle = programDayNumber % 7;
+                    var cycleNames = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+                    dayName = cycleNames[dayOfCycle];
+                } else {
+                    // No start date set, use actual day of week
+                    dayName = today.toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
+                    document.getElementById('todayTrackerTitle').textContent = '📅 Today\'s Activities';
+                }
+                
+                document.getElementById('todayDateHeader').textContent = dateStr;
+                
+                var activities = weekActivities[dayName];
+                var container = document.getElementById('todayActivities');
+                
+                if (!activities || activities.length === 0) {
+                    container.innerHTML = '<div style="text-align: center; padding: 40px; background: #E8F5E9; border-radius: 10px;"><h3 style="color: #4CAF50;">🌿 REST DAY</h3><p style="color: #666; margin-top: 10px;">Recovery is essential! Enjoy your day off.</p></div>';
+                    updateTodayProgressBar(100);
+                    return;
+                }
+                
+                // Clean up old progress data from before program start
+                cleanupOldProgress();
+                
+                var now = new Date().getHours() * 60 + new Date().getMinutes();
+                var todayKey = displayDate.toISOString().split('T')[0];
+                
+                var isProgramStarted = true;
+                var startDate = new Date(programData.startDate);
+                startDate.setHours(0, 0, 0, 0);
+                var isFuture = displayDate < startDate; // Disable only if DISPLAY date is before program start
+                
+                console.log('Checkbox Logic:', {
+                    today: today.toDateString(),
+                    displayDate: displayDate.toDateString(),
+                    startDate: startDate.toDateString(),
+                    isFuture: isFuture,
+                    displayDateCompare: displayDate.getTime(),
+                    startDateCompare: startDate.getTime()
+                });
+                
+                if (programData.startDate) {
+                    isProgramStarted = displayDate >= startDate;
+                }
+                
+                if (!programData.todayProgress[todayKey]) {
+                    programData.todayProgress[todayKey] = {};
+                }
+                
+                var html = '';
+                var completed = 0;
+                
+                for (var i = 0; i < activities.length; i++) {
+                    var activity = activities[i];
+                    var actTime = activity.time.split(':');
+                    var actMinutes = parseInt(actTime[0]) * 60 + parseInt(actTime[1]);
+                    var isCompleted = programData.todayProgress[todayKey][activity.id] || false;
+                    var isLate = now > actMinutes + 30 && !isCompleted && isProgramStarted;
+                    var isNow = Math.abs(now - actMinutes) <= 30 && isProgramStarted;
+                    
+                    var statusClass = 'status-upcoming';
+                    var statusText = isProgramStarted ? 'Upcoming' : 'Scheduled';
+                    
+                    if (isCompleted) {
+                        completed++;
+                        statusClass = '';
+                        statusText = '';
+                    } else if (isLate) {
+                        statusClass = 'status-late';
+                        statusText = 'Missed';
+                    } else if (isNow) {
+                        statusClass = 'status-now';
+                        statusText = 'NOW!';
+                    }
+                    
+                    html += '<div class="activity-item ' + (isCompleted ? 'completed' : '') + (isLate ? ' late' : '') + '">';
+                    html += '<input type="checkbox" ' + (isCompleted ? 'checked' : '') + (isFuture ? ' disabled' : '') + ' onchange="toggleActivity(\'' + todayKey + '\', \'' + activity.id + '\')">';
+                    html += '<div class="activity-info">';
+                    html += '<div class="activity-name"><a href="#" onclick="openInstructions(\'' + activity.link.replace(/'/g, "\\'") + '\'); return false;" style="color: #1e3c72; text-decoration: none; border-bottom: 2px solid #667eea; cursor: pointer; pointer-events: auto;">' + activity.name + '</a></div>';
+                    html += '<div class="activity-time">⏰ ' + activity.time + ' • ' + activity.duration + ' - ' + activity.details + '</div>';
+                    html += '</div>';
+                    if (statusText) {
+                        html += '<span class="activity-status ' + statusClass + '">' + statusText + '</span>';
+                    }
+                    html += '</div>';
+                }
+                
+                container.innerHTML = html;
+                
+                var percent = isProgramStarted ? Math.round((completed / activities.length) * 100) : 0;
+                updateTodayProgressBar(percent);
+            } catch (e) {
+                console.error('updateTodayTracker error:', e);
+            }
+        }
+        
+        function updateTodayProgressBar(percent) {
+            // Check if program has started
+            if (programData.startDate) {
+                var start = new Date(programData.startDate);
+                start.setHours(0, 0, 0, 0);
+                var today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                if (today < start) {
+                    // Program hasn't started, show 0%
+                    percent = 0;
+                }
+            }
+            
+            var bar = document.getElementById('todayProgress');
+            var bar2 = document.getElementById('todayCompletionBar');
+            bar.style.width = percent + '%';
+            bar.textContent = percent + '%';
+            bar2.style.width = percent + '%';
+            bar2.textContent = percent + '%';
+        }
+        
+        function toggleActivity(dateKey, activityId) {
+            console.log('toggleActivity called:', { dateKey, activityId });
+            
+            if (!programData.todayProgress[dateKey]) {
+                programData.todayProgress[dateKey] = {};
+            }
+            
+            var wasCompleted = programData.todayProgress[dateKey][activityId] || false;
+            programData.todayProgress[dateKey][activityId] = !wasCompleted;
+            
+            console.log('Activity toggled:', { 
+                dateKey, 
+                activityId, 
+                wasCompleted, 
+                nowCompleted: programData.todayProgress[dateKey][activityId] 
+            });
+            
+            saveData();
+            updateTodayTracker();
+            updateWeekProgress();
+            
+            // Show feedback
+            if (programData.todayProgress[dateKey][activityId]) {
+                showToast('✅ Activity completed!');
+            } else {
+                showToast('Activity unmarked');
+            }
+        }
+        
+        function cleanupOldProgress() {
+            if (!programData.startDate) return;
+            
+            var startDate = new Date(programData.startDate);
+            startDate.setHours(0, 0, 0, 0);
+            
+            var progressKeys = Object.keys(programData.todayProgress);
+            var cleaned = false;
+            
+            for (var i = 0; i < progressKeys.length; i++) {
+                var dateKey = progressKeys[i];
+                var progressDate = new Date(dateKey);
+                
+                // If progress date is before program start, delete it
+                if (progressDate < startDate) {
+                    delete programData.todayProgress[dateKey];
+                    cleaned = true;
+                }
+            }
+            
+            if (cleaned) {
+                saveData();
+            }
+        }
+        
+        function openInstructions(link) {
+            try {
+                // Open the instruction file in a new window/tab
+                var newWindow = window.open(link, '_blank');
+                if (!newWindow) {
+                    // If popup blocked, try alternative
+                    window.location.href = link;
+                }
+            } catch (e) {
+                console.error('Error opening instructions:', e);
+                showToast('Could not open instructions. Check browser settings.', true);
+            }
+        }
+        
+        function updateWeekProgress() {
+            if (!programData.startDate) {
+                document.getElementById('weekProgress').textContent = '0/7';
+                return;
+            }
+            
+            var today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            var startDate = new Date(programData.startDate);
+            startDate.setHours(0, 0, 0, 0);
+            
+            // Calculate which day of the program we're on
+            var diffTime = today - startDate;
+            var daysSinceStart = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            
+            // Calculate current week start (based on program start, not Monday)
+            var daysIntoCurrentWeek = daysSinceStart % 7;
+            var weekStart = new Date(today);
+            weekStart.setDate(today.getDate() - daysIntoCurrentWeek);
+            
+            // Count plans in current program week
+            var thisWeekPlans = [];
+            for (var i = 0; i < programData.dailyPlans.length; i++) {
+                var plan = programData.dailyPlans[i];
+                var planDate = new Date(plan.date);
+                planDate.setHours(0, 0, 0, 0);
+                
+                if (planDate >= weekStart && planDate < today) {
+                    thisWeekPlans.push(plan);
+                }
+            }
+            
+            document.getElementById('weekProgress').textContent = thisWeekPlans.length + '/7';
+        }
+        
+        function generateTodaysPlan() {
+            var today = new Date();
+            today.setHours(0, 0, 0, 0);
+            var todayStr = today.toISOString().split('T')[0];
+            
+            console.log('Generating plan for:', todayStr);
+            console.log('Current plans:', programData.dailyPlans.length);
+            
+            var existing = null;
+            for (var i = 0; i < programData.dailyPlans.length; i++) {
+                if (programData.dailyPlans[i].date === todayStr) {
+                    existing = programData.dailyPlans[i];
+                    break;
+                }
+            }
+            
+            if (existing) {
+                showToast('Today\'s plan already exists!');
+                return;
+            }
+            
+            var start = new Date(programData.startDate);
+            start.setHours(0, 0, 0, 0);
+            var diffTime = today - start;
+            var diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+            var currentWeek = Math.min(Math.floor(diffDays / 7) + 1, 12);
+            
+            var planData = {
+                date: todayStr,
+                week: currentWeek,
+                generated: new Date().toISOString()
+            };
+            
+            console.log('Adding plan:', planData);
+            programData.dailyPlans.push(planData);
+            programData.stats.totalWorkouts++;
+            saveData();
+            
+            console.log('Plans after save:', programData.dailyPlans.length);
+            updateDisplay();
+            showToast('✅ Today\'s plan recorded! Total: ' + programData.dailyPlans.length);
+        }
+        
+        function generateCalendarEvents() {
+            try {
+                if (!programData.startDate) {
+                    showToast('Please set program start date first!', true);
+                    return;
+                }
+                
+                // Use program start date if program hasn't started, otherwise use today
+                var today = new Date();
+                var todayDateOnly = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+                
+                var startDate = new Date(programData.startDate);
+                var startDateOnly = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+                
+                // Use the later of today or start date
+                var targetDate = todayDateOnly >= startDateOnly ? todayDateOnly : startDateOnly;
+                
+                // Calculate which day of the program cycle
+                var diffTime = targetDate - startDateOnly;
+                var programDayNumber = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+                var dayOfCycle = programDayNumber % 7;
+                var cycleNames = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+                var dayName = cycleNames[dayOfCycle];
+                
+                var activities = weekActivities[dayName];
+                
+                if (!activities || activities.length === 0) {
+                    var dayDisplay = targetDate.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+                    showToast('No activities on ' + dayDisplay + ' (Rest Day)', true);
+                    return;
+                }
+                
+                var icsContent = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Fitness Program//EN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\n';
+                
+                for (var i = 0; i < activities.length; i++) {
+                    var activity = activities[i];
+                    var timeParts = activity.time.split(':');
+                    var eventDate = new Date(targetDate);
+                    eventDate.setHours(parseInt(timeParts[0]), parseInt(timeParts[1]), 0, 0);
+                    
+                    var year = eventDate.getFullYear();
+                    var month = String(eventDate.getMonth() + 1).padStart(2, '0');
+                    var day = String(eventDate.getDate()).padStart(2, '0');
+                    var hours = String(eventDate.getHours()).padStart(2, '0');
+                    var minutes = String(eventDate.getMinutes()).padStart(2, '0');
+                    
+                    var dateStr = year + month + day;
+                    var timeStr = hours + minutes + '00';
+                    
+                    icsContent += 'BEGIN:VEVENT\r\n';
+                    icsContent += 'UID:' + activity.id + '-' + dateStr + '@fitnessapp\r\n';
+                    icsContent += 'DTSTAMP:' + dateStr + 'T' + timeStr + '\r\n';
+                    icsContent += 'DTSTART:' + dateStr + 'T' + timeStr + '\r\n';
+                    icsContent += 'SUMMARY:' + activity.name + '\r\n';
+                    icsContent += 'DESCRIPTION:' + activity.details + ' (' + activity.duration + ')\r\n';
+                    icsContent += 'BEGIN:VALARM\r\n';
+                    icsContent += 'TRIGGER:-PT10M\r\n';
+                    icsContent += 'ACTION:DISPLAY\r\n';
+                    icsContent += 'DESCRIPTION:' + activity.name + ' in 10 minutes\r\n';
+                    icsContent += 'END:VALARM\r\n';
+                    icsContent += 'END:VEVENT\r\n';
+                }
+                
+                icsContent += 'END:VCALENDAR';
+                
+                var blob = new Blob([icsContent], { type: 'text/calendar' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'fitness-' + year + '-' + month + '-' + day + '.ics';
+                a.click();
+                URL.revokeObjectURL(url);
+                
+                var dateLabel = targetDate.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+                showToast('✅ Calendar for ' + dateLabel + ' downloaded!');
+            } catch (e) {
+                console.error('Calendar error:', e);
+                showToast('Error creating calendar: ' + e.message, true);
+            }
+        }
+        
+        function updateHistory() {
+            var historyList = document.getElementById('historyList');
+            
+            console.log('updateHistory: Total plans =', programData.dailyPlans.length);
+            
+            if (programData.dailyPlans.length === 0) {
+                historyList.innerHTML = '<p style="text-align: center; color: #666; padding: 40px;">No workout plans generated yet.</p>';
+                return;
+            }
+            
+            // Filter out plans before program start date
+            var startDate = new Date(programData.startDate);
+            startDate.setHours(0, 0, 0, 0);
+            
+            console.log('Program start date:', startDate.toDateString());
+            
+            var validPlans = programData.dailyPlans.filter(function(plan) {
+                var planDate = new Date(plan.date);
+                planDate.setHours(0, 0, 0, 0);
+                console.log('  Plan date:', planDate.toDateString(), '>=?', startDate.toDateString(), '=', planDate >= startDate);
+                return planDate >= startDate;
+            });
+            
+            console.log('Valid plans after filter:', validPlans.length);
+            
+            if (validPlans.length === 0) {
+                historyList.innerHTML = '<p style="text-align: center; color: #666; padding: 40px;">No workout plans generated yet.</p>';
+                return;
+            }
+            
+            var sorted = validPlans.slice().sort(function(a, b) {
+                return new Date(b.date) - new Date(a.date);
+            });
+            
+            var html = '';
+            for (var i = 0; i < sorted.length; i++) {
+                var plan = sorted[i];
+                var date = new Date(plan.date);
+                var dateStr = date.toLocaleDateString('en-US', { 
+                    weekday: 'short', month: 'short', day: 'numeric' 
+                });
+                
+                html += '<div class="history-item"><div><div class="history-date">' + dateStr + '</div><div class="history-week">Week ' + plan.week + '</div></div><span style="color: #4CAF50; font-weight: 600;">✓ Completed</span></div>';
+            }
+            
+            historyList.innerHTML = html;
+        }
+        
+        function resetProgram() {
+            if (confirm('⚠️ RESET TO FRESH START?\n\nThis will permanently delete:\n• Your program start date\n• All daily progress\n• All workout history\n• All checked activities\n\nThis CANNOT be undone!\n\nAre you sure?')) {
+                if (confirm('🚨 FINAL WARNING\n\nThis is your last chance!\n\nClick OK to DELETE EVERYTHING and start fresh.\nClick Cancel to keep your data.')) {
+                    try {
+                        // Clear ALL localStorage
+                        localStorage.clear();
+                        
+                        // Also clear sessionStorage
+                        sessionStorage.clear();
+                        
+                        // Reset in-memory data
+                        programData = {
+                            startDate: null,
+                            dayStartTime: '05:00',
+                            dailyPlans: [],
+                            todayProgress: {},
+                            stats: { totalWorkouts: 0 }
+                        };
+                        
+                        showToast('🔄 Clearing all data...');
+                        
+                        // Hard reload without cache
+                        setTimeout(function() {
+                            window.location.href = window.location.href + '?t=' + new Date().getTime();
+                        }, 1000);
+                    } catch (e) {
+                        console.error('Reset error:', e);
+                        showToast('Error during reset. Please refresh page.', true);
+                    }
+                } else {
+                    showToast('✅ Reset cancelled. Your data is safe.');
+                }
+            }
+        }
+        
+        function saveData() {
+            try {
+                localStorage.setItem('fitnessProgramData', JSON.stringify(programData));
+            } catch (e) {
+                console.error('Save error:', e);
+            }
+        }
+        
+        function loadData() {
+            try {
+                var saved = localStorage.getItem('fitnessProgramData');
+                if (saved) {
+                    programData = JSON.parse(saved);
+                }
+            } catch (e) {
+                console.error('Load error:', e);
+            }
+        }
+        
+        function showToast(message, isError) {
+            var toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast show' + (isError ? ' error' : '');
+            setTimeout(function() {
+                toast.className = 'toast';
+            }, 3000);
+        }
+        
+        window.onload = init;
+    </script>
+</body>
+</html>

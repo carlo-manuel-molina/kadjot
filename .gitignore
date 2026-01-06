@@ -1,0 +1,38 @@
+# Node modules
+node_modules/
+backend/node_modules/
+
+# Environment variables
+.env
+backend/.env
+config.js
+
+# Database credentials (DO NOT COMMIT)
+backend/config.js
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# User data
+app/daily_progress/*.html
+app/daily_progress/*.ics
+
+# Backup files
+*_backup.html
+*.bak
+
+# Temporary files
+*.tmp
+.cache/
